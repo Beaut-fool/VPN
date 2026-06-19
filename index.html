@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WireGuard VPN</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #050a14;
+    --surface: #0b1628;
+    --surface2: #0f1f38;
+    --accent: #00d4ff;
+    --accent2: #7b5cf0;
+    --accent3: #00ff88;
+    --text: #e8f4ff;
+    --muted: #6a85a8;
+    --border: rgba(0,212,255,0.15);
+  }
+
+  body {
+    font-family: 'Vazirmatn', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .poster {
+    width: 520px;
+    background: var(--surface);
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 80px rgba(0,212,255,0.08), 0 0 160px rgba(123,92,240,0.05);
+  }
+
+  /* ─── Grid lines background ─── */
+  .poster::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    position: relative;
+    padding: 36px 36px 28px;
+    background: linear-gradient(160deg, #0b1f40 0%, #0b1628 60%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(0,212,255,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+
+  .wg-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    font-size: 26px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+
+  .brand-text p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-weight: 400;
+  }
+
+  .quality-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 10px 14px;
+    background: rgba(0,255,136,0.06);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--accent3);
+    font-weight: 500;
+  }
+
+  /* ─── Locations ─── */
+  .locations {
+    padding: 20px 36px;
+    display: flex;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+  }
+
+  .loc {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .loc::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+
+  .loc-flag { font-size: 22px; display: block; margin-bottom: 4px; }
+  .loc-name { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .loc-status {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; color: var(--accent3); margin-top: 4px; font-weight: 600;
+  }
+  .loc-status::before { content: '●'; font-size: 7px; }
+
+  /* ─── Plans title ─── */
+  .section-title {
+    padding: 22px 36px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── Plans ─── */
+  .plans { padding: 8px 36px 20px; display: flex; flex-direction: column; gap: 12px; }
+
+  .plan {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .plan.featured {
+    border-color: rgba(123,92,240,0.5);
+    box-shadow: 0 0 24px rgba(123,92,240,0.1);
+  }
+
+  .plan-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plan-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700; color: var(--text);
+  }
+
+  .plan-label .icon { font-size: 16px; }
+
+  .plan-badge {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .plan.featured .plan-badge {
+    background: rgba(123,92,240,0.2);
+    color: #a78bfa;
+    border: 1px solid rgba(123,92,240,0.4);
+  }
+
+  .plan-configs {
+    font-size: 10px;
+    color: var(--accent3);
+    padding: 0 18px;
+    padding-top: 6px;
+    font-weight: 500;
+  }
+
+  .plan-prices {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    padding: 10px 18px 14px;
+  }
+
+  .price-item {
+    text-align: center;
+    padding: 6px 4px;
+  }
+
+  .price-item:not(:last-child) {
+    border-left: 1px solid var(--border);
+  }
+
+  .price-flag { font-size: 14px; display: block; margin-bottom: 3px; }
+
+  .price-amount {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    display: block;
+    line-height: 1;
+  }
+
+  .price-unit { font-size: 9px; color: var(--muted); display: block; margin-top: 2px; }
+
+  /* ─── Footer ─── */
+  .footer {
+    margin: 4px 36px 28px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.06), rgba(123,92,240,0.06));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .footer-text { font-size: 11px; color: var(--muted); line-height: 1.6; }
+  .footer-text strong { color: var(--accent); font-weight: 700; display: block; font-size: 12px; margin-bottom: 2px; }
+
+  .cta-btn {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,212,255,0.25);
+  }
+
+  /* ─── Special offer ribbon ─── */
+  .offer-strip {
+    margin: 0 36px 16px;
+    padding: 10px 16px;
+    background: linear-gradient(90deg, rgba(0,255,136,0.08), rgba(0,212,255,0.08));
+    border: 1px solid rgba(0,255,136,0.25);
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">WireGuard Protocol</div>
+    <div class="logo-row">
+      <div class="wg-icon">🔒</div>
+      <div class="brand-text">
+        <h1>VPN Premium</h1>
+        <p>پروتکل نسل بعدی — سریع، امن، بدون محدودیت</p>
+      </div>
+    </div>
+    <div class="quality-tag">
+      ✦ کیفیت اتصال بالا &nbsp;·&nbsp; پینگ پایین &nbsp;·&nbsp; آپتایم ۹۹.۹٪
+    </div>
+  </div>
+
+  <!-- Locations -->
+  <div class="locations">
+    <div class="loc">
+      <span class="loc-flag">🇩🇪</span>
+      <div class="loc-name">آلمان</div>
+      <div class="loc-status">فعال</div>
+    </div>
+    <div class="loc">
+      <span class="loc-flag">🇺🇸</span>
+      <div class="loc-name">آمریکا</div>
+      <div class="loc-status">فعال</div>
+    </div>
+    <div class="loc">
+      <span class="loc-flag">🇹🇷</span>
+      <div class="loc-name">ترکیه</div>
+      <div class="loc-status">فعال</div>
+    </div>
+  </div>
+
+  <!-- Special offer -->
+  <div class="offer-strip" style="margin-top:16px">
+    🎁 &nbsp; پیشنهاد ویژه — پلن‌های جدید نامحدود
+  </div>
+
+  <div class="section-title">تعرفه‌ها</div>
+
+  <!-- Plans -->
+  <div class="plans">
+
+    <!-- 1 user -->
+    <div class="plan">
+      <div class="plan-header">
+        <div class="plan-label">
+          <span class="icon">👤</span>
+          تک کاربره نامحدود
+        </div>
+        <span class="plan-badge" style="background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.3)">۱ کانفیگ</span>
+      </div>
+      <div class="plan-prices">
+        <div class="price-item">
+          <span class="price-flag">🇩🇪</span>
+          <span class="price-amount">۲۳۹</span>
+          <span class="price-unit">هزار تومان</span>
+        </div>
+        <div class="price-item">
+          <span class="price-flag">🇺🇸</span>
+          <span class="price-amount">۲۶۵</span>
+          <span class="price-unit">هزار تومان</span>
+        </div>
+        <div class="price-item">
+          <span class="price-flag">🇹🇷</span>
+          <span class="price-amount">۳۲۰</span>
+          <span class="price-unit">هزار تومان</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 users -->
+    <div class="plan featured">
+      <div class="plan-header">
+        <div class="plan-label">
+          <span class="icon">👥</span>
+          دو کاربره نامحدود
+        </div>
+        <span class="plan-badge">۲ کانفیگ مجزا</span>
+      </div>
+      <div class="plan-prices">
+        <div class="price-item">
+          <span class="price-flag">🇩🇪</span>
+          <span class="price-amount">۳۸۹</span>
+          <span class="price-unit">هزار تومان</span>
+        </div>
+        <div class="price-item">
+          <span class="price-flag">🇺🇸</span>
+          <span class="price-amount">۴۳۵</span>
+          <span class="price-unit">هزار تومان</span>
+        </div>
+        <div class="price-item">
+          <span class="price-flag">🇹🇷</span>
+          <span class="price-amount">۵۷۰</span>
+          <span class="price-unit">هزار تومان</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 users -->
+    <div class="plan">
+      <div class="plan-header">
+        <div class="plan-label">
+          <span class="icon">👨‍👩‍👧</span>
+          سه کاربره نامحدود
+        </div>
+        <span class="plan-badge" style="background:rgba(0,255,136,0.1);color:var(--accent3);border:1px solid rgba(0,255,136,0.3)">۳ کانفیگ مجزا</span>
+      </div>
+      <div class="plan-prices">
+        <div class="price-item">
+          <span class="price-flag">🇩🇪</span>
+          <span class="price-amount">۶۴۹</span>
+          <span class="price-unit">هزار تومان</span>
+        </div>
+        <div class="price-item">
+          <span class="price-flag">🇺🇸</span>
+          <span class="price-amount">۷۳۵</span>
+          <span class="price-unit">هزار تومان</span>
+        </div>
+        <div class="price-item">
+          <span class="price-flag">🇹🇷</span>
+          <span class="price-amount">۸۷۰</span>
+          <span class="price-unit">هزار تومان</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-text">
+      <strong>سفارش و پشتیبانی</strong>
+      برای خرید یا اطلاعات بیشتر<br>از طریق تلگرام تماس بگیرید
+    </div>
+    <button class="cta-btn">خرید همین الان ←</button>
+  </div>
+
+</div>
+</body>
+</html>
